@@ -1,6 +1,6 @@
 {
   "name": "gladys-rademacherhomepilot",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Gladys Assistant external integration for the Rademacher HomePilot hub (DuoFern shutters, switches, lights, thermostats and sensors).",
   "type": "module",

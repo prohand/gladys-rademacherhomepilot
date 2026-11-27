@@ -6,6 +6,8 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-11-27
+
 ### Added
 
 - First version of the Rademacher HomePilot integration, local network only (no cloud).
@@ -22,4 +24,5 @@ All notable changes to this integration are documented here. The format follows
 - Configuration buttons: test the connection, list the scenes.
 - English, French, German and Spanish texts and documentation.
 
-[Unreleased]: https://github.com/prohand/gladys-rademacherhomepilot/commits/main
+[Unreleased]: https://github.com/prohand/gladys-rademacherhomepilot/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/prohand/gladys-rademacherhomepilot/releases/tag/v0.0.1
