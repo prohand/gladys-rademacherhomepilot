@@ -1,0 +1,665 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "Rademacher HomePilot",
+  "description": {
+    "en": "Control the shutters, lights, plugs, thermostats and sensors of a Rademacher HomePilot hub.",
+    "fr": "Pilotez volets, lumières, prises, thermostats et capteurs d'une box Rademacher HomePilot.",
+    "de": "Steuere Rollläden, Licht, Steckdosen, Thermostate und Sensoren eines Rademacher HomePilot.",
+    "es": "Controle persianas, luces, enchufes, termostatos y sensores de un Rademacher HomePilot."
+  },
+  "version": "0.0.0",
+  "docker_image": "ghcr.io/prohand/gladys-rademacherhomepilot:0.0.0",
+  "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/prohand/gladys-rademacherhomepilot/main/cover.png",
+  "categories": ["protocols", "climate", "lighting"],
+  "keywords": [
+    "rademacher",
+    "homepilot",
+    "duofern",
+    "start2smart",
+    "rollotron",
+    "rollotube",
+    "troll comfort",
+    "volet roulant",
+    "rollladen",
+    "persiana"
+  ],
+  "countries": ["DE", "AT", "CH", "NL", "BE", "LU", "FR", "IT", "DK", "PL"],
+  "transports": ["local"],
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
+      "description": {
+        "en": "Gladys talks to your HomePilot directly on your local network, without the Rademacher cloud. Give its IP address (shown in the HomePilot app under Settings > Network), and its password only if you set one on the hub's web interface. Your devices then appear in the Discovery tab.",
+        "fr": "Gladys dialogue directement avec votre HomePilot sur votre réseau local, sans le cloud Rademacher. Indiquez son adresse IP (visible dans l'application HomePilot, Réglages > Réseau), et son mot de passe seulement si vous en avez défini un sur l'interface web de la box. Vos appareils apparaissent ensuite dans l'onglet Découverte.",
+        "de": "Gladys spricht direkt in deinem lokalen Netzwerk mit deinem HomePilot, ohne die Rademacher-Cloud. Gib seine IP-Adresse an (in der HomePilot-App unter Einstellungen > Netzwerk) und sein Passwort nur, wenn du eines in der Weboberfläche festgelegt hast. Deine Geräte erscheinen dann im Tab Erkennung.",
+        "es": "Gladys se comunica directamente con su HomePilot en su red local, sin la nube de Rademacher. Indique su dirección IP (visible en la app HomePilot, Ajustes > Red) y su contraseña solo si definió una en la interfaz web. Sus dispositivos aparecerán en la pestaña Descubrimiento."
+      },
+      "links": [
+        {
+          "url": "https://github.com/prohand/gladys-rademacherhomepilot/blob/main/docs/en.md",
+          "label": {
+            "en": "Integration documentation",
+            "fr": "Documentation de l'intégration",
+            "de": "Dokumentation der Integration",
+            "es": "Documentación de la integración"
+          }
+        },
+        {
+          "url": "https://www.rademacher.de/smart-home",
+          "label": {
+            "en": "Rademacher smart home",
+            "fr": "Maison connectée Rademacher",
+            "de": "Rademacher Smart Home",
+            "es": "Hogar inteligente Rademacher"
+          }
+        }
+      ]
+    },
+    {
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "HomePilot address",
+        "fr": "Adresse du HomePilot",
+        "de": "Adresse des HomePilot",
+        "es": "Dirección del HomePilot"
+      },
+      "description": {
+        "en": "IP address or host name of the hub on your network. Give it a fixed address in your router so it does not change.",
+        "fr": "Adresse IP ou nom d'hôte de la box sur votre réseau. Donnez-lui une adresse fixe dans votre box internet pour qu'elle ne change pas.",
+        "de": "IP-Adresse oder Hostname des HomePilot in deinem Netzwerk. Vergib ihm im Router eine feste Adresse, damit sie sich nicht ändert.",
+        "es": "Dirección IP o nombre de host del HomePilot en su red. Asígnele una dirección fija en su router para que no cambie."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.20",
+        "fr": "ex. 192.168.1.20",
+        "de": "z. B. 192.168.1.20",
+        "es": "p. ej. 192.168.1.20"
+      },
+      "required": true
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      },
+      "description": {
+        "en": "Only if a password protects the HomePilot web interface. Leave empty otherwise.",
+        "fr": "Seulement si un mot de passe protège l'interface web du HomePilot. Sinon, laissez vide.",
+        "de": "Nur wenn ein Passwort die Weboberfläche des HomePilot schützt. Sonst leer lassen.",
+        "es": "Solo si una contraseña protege la interfaz web del HomePilot. Si no, déjelo vacío."
+      },
+      "required": false
+    },
+    {
+      "key": "refresh_interval",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
+      "description": {
+        "en": "How often the states are read from the HomePilot, in seconds. Wall-switch presses are seen at this pace too.",
+        "fr": "Fréquence de lecture des états sur le HomePilot, en secondes. Les appuis sur les émetteurs muraux sont vus à ce rythme aussi.",
+        "de": "Wie oft die Zustände vom HomePilot gelesen werden, in Sekunden. Tastendrücke an Wandsendern werden ebenfalls in diesem Takt erkannt.",
+        "es": "Frecuencia de lectura de los estados del HomePilot, en segundos. Las pulsaciones de los emisores de pared también se ven a este ritmo."
+      },
+      "required": false,
+      "default": 30,
+      "min": 5,
+      "max": 3600
+    },
+    {
+      "key": "include_automatic_scenes",
+      "type": "boolean",
+      "label": {
+        "en": "Allow every HomePilot scene",
+        "fr": "Autoriser toutes les scènes HomePilot",
+        "de": "Alle HomePilot-Szenen erlauben",
+        "es": "Permitir todas las escenas HomePilot"
+      },
+      "description": {
+        "en": "By default Gladys only starts the scenes marked as \"manual start\" in the HomePilot app. Turn this on to start the automatic ones too.",
+        "fr": "Par défaut, Gladys ne lance que les scènes marquées « lancement manuel » dans l'application HomePilot. Activez pour lancer aussi les scènes automatiques.",
+        "de": "Standardmäßig startet Gladys nur Szenen, die in der HomePilot-App als „manueller Start“ markiert sind. Aktiviere dies, um auch die automatischen zu starten.",
+        "es": "Por defecto, Gladys solo inicia las escenas marcadas como «inicio manual» en la app HomePilot. Actívelo para iniciar también las automáticas."
+      },
+      "required": false,
+      "default": false
+    }
+  ],
+  "actions": [
+    {
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "description": {
+        "en": "Read the HomePilot again and count its devices and scenes.",
+        "fr": "Relit le HomePilot et compte ses appareils et scènes.",
+        "de": "Liest den HomePilot neu und zählt Geräte und Szenen.",
+        "es": "Vuelve a leer el HomePilot y cuenta sus dispositivos y escenas."
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "key": "list_scenes",
+      "label": {
+        "en": "List the scenes",
+        "fr": "Lister les scènes",
+        "de": "Szenen auflisten",
+        "es": "Listar las escenas"
+      },
+      "description": {
+        "en": "The HomePilot scenes Gladys can start, with their number.",
+        "fr": "Les scènes HomePilot que Gladys peut lancer, avec leur numéro.",
+        "de": "Die HomePilot-Szenen, die Gladys starten kann, mit ihrer Nummer.",
+        "es": "Las escenas HomePilot que Gladys puede iniciar, con su número."
+      },
+      "timeout_seconds": 30
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "remote_button_pressed",
+      "label": {
+        "en": "Wall switch button pressed",
+        "fr": "Bouton d'émetteur mural appuyé",
+        "de": "Wandsender-Taste gedrückt",
+        "es": "Botón de emisor de pared pulsado"
+      },
+      "description": {
+        "en": "A key of a DuoFern wall transmitter or remote control was pressed.",
+        "fr": "Une touche d'un émetteur mural ou d'une télécommande DuoFern a été appuyée.",
+        "de": "Eine Taste eines DuoFern-Wandsenders oder einer Fernbedienung wurde gedrückt.",
+        "es": "Se pulsó una tecla de un emisor de pared o mando DuoFern."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Transmitter",
+            "fr": "Émetteur",
+            "de": "Sender",
+            "es": "Emisor"
+          }
+        },
+        {
+          "key": "channel",
+          "type": "number",
+          "label": {
+            "en": "Button (channel)",
+            "fr": "Bouton (canal)",
+            "de": "Taste (Kanal)",
+            "es": "Botón (canal)"
+          },
+          "description": {
+            "en": "Leave empty for any button.",
+            "fr": "Laissez vide pour n'importe quel bouton.",
+            "de": "Leer lassen für jede Taste.",
+            "es": "Déjelo vacío para cualquier botón."
+          },
+          "min": 0,
+          "max": 99
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Transmitter name",
+            "fr": "Nom de l'émetteur",
+            "de": "Name des Senders",
+            "es": "Nombre del emisor"
+          }
+        },
+        {
+          "key": "channel",
+          "type": "number",
+          "label": {
+            "en": "Button (channel)",
+            "fr": "Bouton (canal)",
+            "de": "Taste (Kanal)",
+            "es": "Botón (canal)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "cover_obstruction",
+      "label": {
+        "en": "Shutter obstructed",
+        "fr": "Volet bloqué",
+        "de": "Rollladen blockiert",
+        "es": "Persiana bloqueada"
+      },
+      "description": {
+        "en": "A shutter stopped on an obstacle, or its motor is blocked.",
+        "fr": "Un volet s'est arrêté sur un obstacle, ou son moteur est bloqué.",
+        "de": "Ein Rollladen hat an einem Hindernis gestoppt oder sein Motor ist blockiert.",
+        "es": "Una persiana se detuvo ante un obstáculo o su motor está bloqueado."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Shutter",
+            "fr": "Volet",
+            "de": "Rollladen",
+            "es": "Persiana"
+          }
+        },
+        {
+          "key": "kind",
+          "type": "multi_select",
+          "label": {
+            "en": "What happened",
+            "fr": "Ce qui s'est passé",
+            "de": "Was passiert ist",
+            "es": "Qué pasó"
+          },
+          "options": [
+            {
+              "value": "obstacle",
+              "label": {
+                "en": "Obstacle detected",
+                "fr": "Obstacle détecté",
+                "de": "Hindernis erkannt",
+                "es": "Obstáculo detectado"
+              }
+            },
+            {
+              "value": "blocked",
+              "label": {
+                "en": "Motor blocked",
+                "fr": "Moteur bloqué",
+                "de": "Motor blockiert",
+                "es": "Motor bloqueado"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Shutter name",
+            "fr": "Nom du volet",
+            "de": "Name des Rollladens",
+            "es": "Nombre de la persiana"
+          }
+        },
+        {
+          "key": "kind",
+          "type": "string",
+          "label": {
+            "en": "What happened",
+            "fr": "Ce qui s'est passé",
+            "de": "Was passiert ist",
+            "es": "Qué pasó"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_changed",
+      "label": {
+        "en": "HomePilot connection changed",
+        "fr": "Connexion au HomePilot modifiée",
+        "de": "HomePilot-Verbindung geändert",
+        "es": "Conexión con HomePilot cambiada"
+      },
+      "description": {
+        "en": "The HomePilot stopped answering, or answers again.",
+        "fr": "Le HomePilot ne répond plus, ou répond à nouveau.",
+        "de": "Der HomePilot antwortet nicht mehr oder wieder.",
+        "es": "El HomePilot dejó de responder o vuelve a responder."
+      },
+      "fields": [
+        {
+          "key": "state",
+          "type": "multi_select",
+          "label": {
+            "en": "Change",
+            "fr": "Changement",
+            "de": "Änderung",
+            "es": "Cambio"
+          },
+          "options": [
+            {
+              "value": "lost",
+              "label": {
+                "en": "Connection lost",
+                "fr": "Connexion perdue",
+                "de": "Verbindung verloren",
+                "es": "Conexión perdida"
+              }
+            },
+            {
+              "value": "restored",
+              "label": {
+                "en": "Connection restored",
+                "fr": "Connexion rétablie",
+                "de": "Verbindung wiederhergestellt",
+                "es": "Conexión restablecida"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Change",
+            "fr": "Changement",
+            "de": "Änderung",
+            "es": "Cambio"
+          }
+        }
+      ]
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "run_homepilot_scene",
+      "label": {
+        "en": "Run a HomePilot scene",
+        "fr": "Lancer une scène HomePilot",
+        "de": "HomePilot-Szene starten",
+        "es": "Iniciar una escena HomePilot"
+      },
+      "description": {
+        "en": "Start a scene stored in the HomePilot, by its name or number.",
+        "fr": "Lance une scène enregistrée dans le HomePilot, par son nom ou son numéro.",
+        "de": "Startet eine im HomePilot gespeicherte Szene, über Name oder Nummer.",
+        "es": "Inicia una escena guardada en el HomePilot, por su nombre o número."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "scene",
+          "type": "string",
+          "label": {
+            "en": "Scene",
+            "fr": "Scène",
+            "de": "Szene",
+            "es": "Escena"
+          },
+          "description": {
+            "en": "Name as shown in the HomePilot app, or its number (see \"List the scenes\").",
+            "fr": "Nom tel qu'affiché dans l'application HomePilot, ou son numéro (voir « Lister les scènes »).",
+            "de": "Name wie in der HomePilot-App angezeigt, oder ihre Nummer (siehe „Szenen auflisten“).",
+            "es": "Nombre tal como aparece en la app HomePilot, o su número (ver «Listar las escenas»)."
+          },
+          "placeholder": {
+            "en": "e.g. Good night",
+            "fr": "ex. Bonne nuit",
+            "de": "z. B. Gute Nacht",
+            "es": "p. ej. Buenas noches"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "executed",
+          "type": "boolean",
+          "label": {
+            "en": "Scene started",
+            "fr": "Scène lancée",
+            "de": "Szene gestartet",
+            "es": "Escena iniciada"
+          }
+        },
+        {
+          "key": "scene_name",
+          "type": "string",
+          "label": {
+            "en": "Scene name",
+            "fr": "Nom de la scène",
+            "de": "Name der Szene",
+            "es": "Nombre de la escena"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_homepilot_scene_enabled",
+      "label": {
+        "en": "Enable or disable a HomePilot scene",
+        "fr": "Activer ou désactiver une scène HomePilot",
+        "de": "HomePilot-Szene aktivieren oder deaktivieren",
+        "es": "Activar o desactivar una escena HomePilot"
+      },
+      "description": {
+        "en": "Turn the automatic triggering of a HomePilot scene on or off.",
+        "fr": "Active ou coupe le déclenchement automatique d'une scène HomePilot.",
+        "de": "Schaltet die automatische Auslösung einer HomePilot-Szene ein oder aus.",
+        "es": "Activa o desactiva el disparo automático de una escena HomePilot."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "scene",
+          "type": "string",
+          "label": {
+            "en": "Scene",
+            "fr": "Scène",
+            "de": "Szene",
+            "es": "Escena"
+          },
+          "placeholder": {
+            "en": "e.g. Holidays",
+            "fr": "ex. Vacances",
+            "de": "z. B. Urlaub",
+            "es": "p. ej. Vacaciones"
+          },
+          "required": true
+        },
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "label": {
+            "en": "Enabled",
+            "fr": "Activée",
+            "de": "Aktiviert",
+            "es": "Activada"
+          },
+          "default": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "applied",
+          "type": "boolean",
+          "label": {
+            "en": "Change applied",
+            "fr": "Changement appliqué",
+            "de": "Änderung übernommen",
+            "es": "Cambio aplicado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_automatic_mode",
+      "label": {
+        "en": "Automatic mode of a device",
+        "fr": "Mode automatique d'un appareil",
+        "de": "Automatikbetrieb eines Geräts",
+        "es": "Modo automático de un dispositivo"
+      },
+      "description": {
+        "en": "Turn the HomePilot automations of a device (timers, sun, dusk...) on or off.",
+        "fr": "Active ou coupe les automatismes HomePilot d'un appareil (horaires, soleil, crépuscule...).",
+        "de": "Schaltet die HomePilot-Automatiken eines Geräts (Zeiten, Sonne, Dämmerung...) ein oder aus.",
+        "es": "Activa o desactiva las automatizaciones HomePilot de un dispositivo (horarios, sol, anochecer...)."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          },
+          "required": true
+        },
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "label": {
+            "en": "Automatic mode on",
+            "fr": "Mode automatique activé",
+            "de": "Automatikbetrieb an",
+            "es": "Modo automático activado"
+          },
+          "default": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "applied",
+          "type": "boolean",
+          "label": {
+            "en": "Change applied",
+            "fr": "Changement appliqué",
+            "de": "Änderung übernommen",
+            "es": "Cambio aplicado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "move_all_covers",
+      "label": {
+        "en": "Move all shutters",
+        "fr": "Bouger tous les volets",
+        "de": "Alle Rollläden fahren",
+        "es": "Mover todas las persianas"
+      },
+      "description": {
+        "en": "Open, close or stop every HomePilot shutter at once (garage doors excluded).",
+        "fr": "Ouvre, ferme ou arrête tous les volets HomePilot d'un coup (portes de garage exclues).",
+        "de": "Öffnet, schließt oder stoppt alle HomePilot-Rollläden auf einmal (ohne Garagentore).",
+        "es": "Abre, cierra o detiene todas las persianas HomePilot a la vez (sin puertas de garaje)."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "direction",
+          "type": "select",
+          "label": {
+            "en": "Order",
+            "fr": "Ordre",
+            "de": "Befehl",
+            "es": "Orden"
+          },
+          "required": true,
+          "default": "down",
+          "options": [
+            {
+              "value": "up",
+              "label": {
+                "en": "Open",
+                "fr": "Ouvrir",
+                "de": "Öffnen",
+                "es": "Abrir"
+              }
+            },
+            {
+              "value": "down",
+              "label": {
+                "en": "Close",
+                "fr": "Fermer",
+                "de": "Schließen",
+                "es": "Cerrar"
+              }
+            },
+            {
+              "value": "stop",
+              "label": {
+                "en": "Stop",
+                "fr": "Arrêter",
+                "de": "Stoppen",
+                "es": "Detener"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "moved",
+          "type": "number",
+          "label": {
+            "en": "Shutters reached",
+            "fr": "Volets atteints",
+            "de": "Erreichte Rollläden",
+            "es": "Persianas alcanzadas"
+          }
+        },
+        {
+          "key": "failed",
+          "type": "number",
+          "label": {
+            "en": "Shutters failed",
+            "fr": "Volets en échec",
+            "de": "Fehlgeschlagene Rollläden",
+            "es": "Persianas con error"
+          }
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "key": "homepilot_overview",
+      "label": {
+        "en": "HomePilot",
+        "fr": "HomePilot",
+        "de": "HomePilot",
+        "es": "HomePilot"
+      },
+      "description": {
+        "en": "Hub status, open shutters, open/close all and scene launcher.",
+        "fr": "État de la box, volets ouverts, tout ouvrir/fermer et lanceur de scène.",
+        "de": "Status, offene Rollläden, alle öffnen/schließen und Szenenstart.",
+        "es": "Estado, persianas abiertas, abrir/cerrar todo e inicio de escenas."
+      },
+      "icon": "home",
+      "action_timeout_seconds": 60
+    }
+  ]
+}
