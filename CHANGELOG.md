@@ -6,6 +6,10 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-22
+
+- Maintenance release, no functional change.
+
 ## [0.0.1] - 2026-11-27
 
 ### Added
@@ -24,5 +28,6 @@ All notable changes to this integration are documented here. The format follows
 - Configuration buttons: test the connection, list the scenes.
 - English, French, German and Spanish texts and documentation.
 
-[Unreleased]: https://github.com/prohand/gladys-rademacherhomepilot/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/prohand/gladys-rademacherhomepilot/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/prohand/gladys-rademacherhomepilot/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/prohand/gladys-rademacherhomepilot/releases/tag/v0.0.1
